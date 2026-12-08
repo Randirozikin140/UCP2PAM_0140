@@ -1,0 +1,40 @@
+package com.example.ternaku.data.local
+
+import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Menyimpan JWT dan username di SharedPreferences (akses sinkron, aman dipakai dari interceptor). */
+class TokenManager(context: Context) {
+
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    private val _isLoggedIn = MutableStateFlow(!getToken().isNullOrBlank())
+
+    /** Status sesi login yang bisa diamati UI. */
+    val isLoggedIn: StateFlow<Boolean> = _isLoggedIn.asStateFlow()
+
+    fun saveSession(token: String, username: String?) {
+        prefs.edit()
+            .putString(KEY_TOKEN, token)
+            .putString(KEY_USERNAME, username)
+            .apply()
+        _isLoggedIn.value = true
+    }
+
+    fun getToken(): String? = prefs.getString(KEY_TOKEN, null)
+
+    fun getUsername(): String? = prefs.getString(KEY_USERNAME, null)
+
+    fun clearSession() {
+        prefs.edit().clear().apply()
+        _isLoggedIn.value = false
+    }
+
+    private companion object {
+        const val PREFS_NAME = "ternaku_session"
+        const val KEY_TOKEN = "jwt_token"
+        const val KEY_USERNAME = "username"
+    }
+}
