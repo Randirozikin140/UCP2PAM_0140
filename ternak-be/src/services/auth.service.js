@@ -1,7 +1,7 @@
-const { db } = require('../models');
-const { Op } = require('sequelize');
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
+const { db } = require("../models");
+const { Op } = require("sequelize");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
 class AuthService {
   static async register(data) {
@@ -10,38 +10,37 @@ class AuthService {
     try {
       const existingUser = await db.Account.findOne({
         where: {
-          [Op.or]: [
-            { email: data.email },
-            { username: data.username }
-          ]
+          [Op.or]: [{ email: data.email }, { username: data.username }],
         },
         transaction: t,
-        lock: true 
+        lock: true,
       });
 
       if (existingUser) {
         if (existingUser.email === data.email) {
-          throw new Error('Email sudah digunakan');
+          throw new Error("Email sudah digunakan");
         }
         if (existingUser.username === data.username) {
-          throw new Error('Username sudah digunakan');
+          throw new Error("Username sudah digunakan");
         }
       }
 
       const hashedPassword = await bcrypt.hash(data.password, 10);
 
-      const user = await db.Account.create({
-        username: data.username,
-        email: data.email,
-        password: hashedPassword
-      }, { transaction: t });
+      const user = await db.Account.create(
+        {
+          username: data.username,
+          email: data.email,
+          password: hashedPassword,
+        },
+        { transaction: t },
+      );
 
       await t.commit();
 
       const userJson = user.toJSON();
       delete userJson.password;
       return userJson;
-
     } catch (error) {
       await t.rollback();
       throw error;
@@ -50,19 +49,21 @@ class AuthService {
 
   static async login(email, password) {
     const user = await db.Account.findOne({ where: { email } });
-    if (!user) throw new Error('User tidak ditemukan');
+    if (!user) throw new Error("User tidak ditemukan");
 
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) throw new Error('Password salah');
+    if (!isMatch) throw new Error("Password salah");
 
-    // Buat Token JWT
     const token = jwt.sign(
-      { id: user.id, username: user.username },
+      { id: user.id, username: user.username, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1d' }
+      { expiresIn: "1d" },
     );
 
-    return { token, user: { id: user.id, username: user.username } };
+    return {
+      token,
+      user: { id: user.id, username: user.username, role: user.role },
+    };
   }
 }
 

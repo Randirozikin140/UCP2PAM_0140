@@ -20,7 +20,7 @@ class AuthRepository(
                 if (token.isNullOrBlank()) {
                     Resource.Error("Token tidak ditemukan pada respons server")
                 } else {
-                    tokenManager.saveSession(token, result.data.user?.username)
+                    tokenManager.saveSession(token, result.data.user?.username, result.data.user?.role)
                     Resource.Success(result.data.user)
                 }
             }

@@ -53,12 +53,14 @@ fun AppNavGraph(
             )
             HewanListScreen(
                 viewModel = viewModel,
+                isAdmin = container.tokenManager.isAdmin(),
                 onAddClick = { navController.navigate(Screen.HewanForm.createRoute()) },
                 onItemClick = { id -> navController.navigate(Screen.HewanDetail.createRoute(id)) },
                 onEditClick = { id -> navController.navigate(Screen.HewanForm.createRoute(id)) },
                 onLogout = goToLogin,
                 onSessionExpired = goToLogin,
             )
+
         }
 
         composable(

@@ -5,20 +5,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Menyimpan JWT dan username di SharedPreferences (akses sinkron, aman dipakai dari interceptor). */
 class TokenManager(context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     private val _isLoggedIn = MutableStateFlow(!getToken().isNullOrBlank())
 
-    /** Status sesi login yang bisa diamati UI. */
     val isLoggedIn: StateFlow<Boolean> = _isLoggedIn.asStateFlow()
 
-    fun saveSession(token: String, username: String?) {
+    fun saveSession(token: String, username: String?, role: String?) {
         prefs.edit()
             .putString(KEY_TOKEN, token)
             .putString(KEY_USERNAME, username)
+            .putString(KEY_ROLE, role)
             .apply()
         _isLoggedIn.value = true
     }
@@ -26,6 +25,10 @@ class TokenManager(context: Context) {
     fun getToken(): String? = prefs.getString(KEY_TOKEN, null)
 
     fun getUsername(): String? = prefs.getString(KEY_USERNAME, null)
+
+    fun getRole(): String? = prefs.getString(KEY_ROLE, null)
+
+    fun isAdmin(): Boolean = getRole() == "admin"
 
     fun clearSession() {
         prefs.edit().clear().apply()
@@ -36,5 +39,6 @@ class TokenManager(context: Context) {
         const val PREFS_NAME = "ternaku_session"
         const val KEY_TOKEN = "jwt_token"
         const val KEY_USERNAME = "username"
+        const val KEY_ROLE = "role"
     }
 }

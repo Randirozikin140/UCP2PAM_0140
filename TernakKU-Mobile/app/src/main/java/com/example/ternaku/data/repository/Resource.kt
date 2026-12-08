@@ -16,7 +16,7 @@ sealed interface Resource<out T> {
     data class Error(val message: String, val code: Int? = null) : Resource<Nothing> {
         /** 401 atau 403 dari backend berarti token tidak ada, tidak valid, atau kedaluwarsa. */
         val isSessionExpired: Boolean
-            get() = code == 401 || code == 403
+            get() = code == 401
     }
 }
 

@@ -12,6 +12,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,7 @@ import com.example.ternaku.ui.common.formatRupiah
 @Composable
 fun HewanListScreen(
     viewModel: HewanListViewModel,
+    isAdmin: Boolean,
     onAddClick: () -> Unit,
     onItemClick: (Int) -> Unit,
     onEditClick: (Int) -> Unit,
@@ -50,17 +52,28 @@ fun HewanListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Data Hewan") },
+                title = { Text("Data Hewan", color = Color.White) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    actionIconContentColor = Color.White,
+                    titleContentColor = Color.White,
+                ),
                 actions = {
                     IconButton(onClick = viewModel::refresh) {
                         Icon(Icons.Default.Refresh, contentDescription = "Muat ulang")
                     }
-                    TextButton(onClick = onLogout) { Text("Logout") }
+                    TextButton(onClick = onLogout) {
+                        Text("Logout", color = Color.White)
+                    }
                 },
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddClick) {
+            FloatingActionButton(
+                onClick = onAddClick,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White,
+            ) {
                 Icon(Icons.Default.Add, contentDescription = "Tambah hewan")
             }
         },
@@ -82,6 +95,7 @@ fun HewanListScreen(
                     items(state.items, key = { it.id }) { hewan ->
                         HewanCard(
                             hewan = hewan,
+                            isAdmin = isAdmin,
                             onClick = { onItemClick(hewan.id) },
                             onEdit = { onEditClick(hewan.id) },
                             onDelete = { pendingDelete = hewan },
@@ -107,11 +121,16 @@ fun HewanListScreen(
 @Composable
 private fun HewanCard(
     hewan: HewanDto,
+    isAdmin: Boolean,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+    ) {
         Row(
             modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -132,8 +151,10 @@ private fun HewanCard(
             IconButton(onClick = onEdit) {
                 Icon(Icons.Default.Edit, contentDescription = "Edit")
             }
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error)
+            if (isAdmin) {
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }
