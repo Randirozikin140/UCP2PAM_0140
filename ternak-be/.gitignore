@@ -3,3 +3,29 @@
 .env*.local
 
 .env
+
+# Node & Backend
+node_modules/
+.env
+.env*.local
+.vercel
+
+# Gradle & Android build outputs
+.gradle/
+build/
+**/build/
+local.properties
+.kotlin/
+
+# IDE & OS files
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/dictionaries/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Keystore & secrets
+*.jks
+*.keystore
